@@ -37,8 +37,8 @@ Grab the latest `.deb` from the
 and install it:
 
 ```bash
-curl -LO https://github.com/rreinhardt9/screen-lock-button/releases/latest/download/screen-lock-button_1.0.0_all.deb
-sudo apt install ./screen-lock-button_1.0.0_all.deb
+curl -LO https://github.com/rreinhardt9/screen-lock-button/releases/latest/download/screen-lock-button.deb
+sudo apt install ./screen-lock-button.deb
 ```
 
 That's it — `apt` installs the app to `/opt/screen-lock-button`, pulls in
@@ -52,6 +52,21 @@ Check it's running:
 ```bash
 sudo systemctl status screen-lock-button
 ```
+
+### Updating
+
+Same command as install — the `releases/latest/download/screen-lock-button.deb`
+link always points at the newest release, so re-running it fetches whatever's
+current:
+
+```bash
+curl -LO https://github.com/rreinhardt9/screen-lock-button/releases/latest/download/screen-lock-button.deb
+sudo apt install ./screen-lock-button.deb
+```
+
+`apt` treats this as an upgrade in place (same package name, newer version),
+and the package's postinst hook automatically restarts the service, so there's
+no separate restart step.
 
 ### Find the computer's address
 
