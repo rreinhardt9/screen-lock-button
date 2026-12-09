@@ -32,20 +32,20 @@ real harm if a kid finds the URL and taps it themselves.
 
 Run these on the Ubuntu computer itself (open a terminal, or SSH in).
 
+Grab the latest `.deb` from the
+[Releases page](https://github.com/rreinhardt9/screen-lock-button/releases)
+and install it:
+
 ```bash
-# 1. Get the code
-sudo git clone https://github.com/rreinhardt9/screen-lock-button.git /opt/screen-lock-button
-cd /opt/screen-lock-button
-
-# 2. Set up a virtual environment and install dependencies
-sudo python3 -m venv venv
-sudo ./venv/bin/pip install -r requirements.txt
-
-# 3. Install and start the systemd service
-sudo cp screen-lock-button.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now screen-lock-button
+curl -LO https://github.com/rreinhardt9/screen-lock-button/releases/latest/download/screen-lock-button_1.0.0_all.deb
+sudo apt install ./screen-lock-button_1.0.0_all.deb
 ```
+
+That's it — `apt` installs the app to `/opt/screen-lock-button`, pulls in
+`python3-flask` as a dependency, and enables + starts the systemd service
+automatically. The package is built straight from this repo but isn't
+signed, since it's meant to be downloaded directly over HTTPS from a release
+you trust rather than added as an ongoing `apt` source.
 
 Check it's running:
 
@@ -97,8 +97,25 @@ sudo ufw allow 5000/tcp
 ## Uninstall
 
 ```bash
-sudo systemctl disable --now screen-lock-button
-sudo rm /etc/systemd/system/screen-lock-button.service
-sudo systemctl daemon-reload
-sudo rm -rf /opt/screen-lock-button
+sudo apt remove screen-lock-button
 ```
+
+## Releasing a new version
+
+The `.deb` is built in CI, not locally. Pushing a version tag triggers
+`.github/workflows/release.yml`, which installs `fpm` on the runner, builds
+the package, and attaches it to a new GitHub Release:
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+(You can also trigger it manually from the Actions tab via
+`workflow_dispatch` if you don't want to push a tag.)
+
+If you want to build the `.deb` locally instead — e.g. to test a change
+before tagging — install [fpm](https://fpm.readthedocs.io)
+(`brew install fpm` / `gem install fpm`) and run
+`./packaging/build-deb.sh 1.0.0`, which produces
+`dist/screen-lock-button_1.0.0_all.deb`.
