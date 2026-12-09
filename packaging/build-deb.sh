@@ -7,6 +7,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST="$ROOT/dist"
 
 mkdir -p "$DIST"
+OUT="$DIST/screen-lock-button_${VERSION}_all.deb"
 
 fpm -s dir -t deb \
   -n screen-lock-button \
@@ -21,10 +22,10 @@ fpm -s dir -t deb \
   --deb-systemd "$ROOT/screen-lock-button.service" \
   --deb-systemd-enable \
   --deb-systemd-auto-start \
-  -p "$DIST/:name_:version_:architecture.:type" \
+  -p "$OUT" \
   -C "$ROOT" \
   app.py=/opt/screen-lock-button/app.py \
-  templates=/opt/screen-lock-button/templates \
-  static=/opt/screen-lock-button/static
+  templates/=/opt/screen-lock-button/templates \
+  static/=/opt/screen-lock-button/static
 
-echo "Built: $DIST/screen-lock-button_${VERSION}_all.deb"
+echo "Built: $OUT"
