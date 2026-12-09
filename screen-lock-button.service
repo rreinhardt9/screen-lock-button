@@ -1,0 +1,13 @@
+[Unit]
+Description=Screen Lock Button web app
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/screen-lock-button
+ExecStart=/opt/screen-lock-button/venv/bin/python3 /opt/screen-lock-button/app.py
+Restart=on-failure
+User=root
+
+[Install]
+WantedBy=multi-user.target

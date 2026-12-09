@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Lock Screen</title>
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="icon" href="/static/icon-192.png">
+  <meta name="theme-color" content="#d64545">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lock">
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #111317;
+      color: #f2f2f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    main {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #9aa0ab;
+      margin: 0 0 24px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    button {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: 60vh;
+      border-radius: 32px;
+      border: none;
+      background: #d64545;
+      color: white;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(214, 69, 69, 0.35);
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    button:active {
+      transform: scale(0.97);
+      background: #b83a3a;
+    }
+    button:disabled {
+      background: #555;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    #status {
+      margin-top: 20px;
+      min-height: 1.4em;
+      font-size: 0.95rem;
+      color: #9aa0ab;
+    }
+    #status.success { color: #6fcf7a; }
+    #status.error { color: #e07a7a; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Screen Time</h1>
+    <button id="lock-btn">LOCK&nbsp;NOW</button>
+    <div id="status"></div>
+  </main>
+  <script>
+    const btn = document.getElementById("lock-btn");
+    const status = document.getElementById("status");
+
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      status.className = "";
+      status.textContent = "Locking…";
+
+      try {
+        const res = await fetch("/lock", { method: "POST" });
+        const data = await res.json();
+        if (data.ok) {
+          status.className = "success";
+          status.textContent = "Locked at " + new Date().toLocaleTimeString();
+        } else {
+          status.className = "error";
+          status.textContent = "Failed: " + (data.error || "unknown error");
+        }
+      } catch (err) {
+        status.className = "error";
+        status.textContent = "Could not reach the computer.";
+      }
+
+      setTimeout(() => { btn.disabled = false; }, 2000);
+    });
+  </script>
+</body>
+</html>
