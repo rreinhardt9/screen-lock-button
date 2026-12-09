@@ -97,6 +97,41 @@ sudo ufw allow 5000/tcp
    app icon and manifest, so it installs like a real app and opens full
    screen with no browser chrome.
 
+## Optional: make the URL easier to find
+
+The default `.local` hostname and port work fine, but a couple of small
+tweaks make first-time setup (or re-adding the home screen icon on a new
+phone) less fiddly:
+
+- **Set a memorable hostname** so the address is predictable instead of
+  whatever the installer picked:
+
+  ```bash
+  sudo hostnamectl set-hostname familypc
+  ```
+
+  The address becomes `http://familypc.local:5000`.
+
+- **Generate a QR code for your own URL** once you've picked a hostname, so
+  whoever's setting this up on a phone can scan it instead of typing
+  anything:
+
+  ```bash
+  sudo apt install qrencode
+  qrencode -o lock-button-qr.png "http://familypc.local:5000"
+  ```
+
+  AirDrop/text the resulting PNG to the phone, scan it, then use "Add to
+  Home Screen" as above. There's no one-size-fits-all QR code to ship in
+  this repo since the URL depends on the hostname you chose.
+
+- **Drop the port number** by moving the service from `:5000` to port 80,
+  so the URL is just `http://familypc.local`. Only do this if nothing else
+  on the machine uses port 80 — check first with
+  `sudo ss -tlnp | grep :80` (no output means it's free). This isn't done
+  by default since it's a plain family desktop assumption that may not
+  hold for everyone.
+
 ## Troubleshooting
 
 - **Button does nothing / "Could not reach the computer"**: confirm the
