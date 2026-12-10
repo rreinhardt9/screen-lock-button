@@ -70,15 +70,21 @@ no separate restart step.
 
 ### Find the computer's address
 
-You need an address your phone can reach. Either works:
+You need an address your phone can reach.
 
-- **mDNS hostname** (usually simplest — Ubuntu desktop ships `avahi-daemon`
-  already running): find the machine's hostname with `hostname`, then from
-  your phone browse to `http://<hostname>.local:5000`.
-- **LAN IP**: run `hostname -I` on the computer to get its current IP, then
-  browse to `http://<ip>:5000`. This can change if your router reassigns
-  IPs — set a DHCP reservation for this machine in your router's settings
-  if you want it to stay put.
+**Recommended: LAN IP + DHCP reservation.** Run `hostname -I` on the
+computer to get its current IP, then browse to `http://<ip>:5000` from
+your phone. A plain IP can change whenever your router reassigns leases,
+so set a **DHCP reservation** for this machine in your router's settings
+(tying its MAC address to a fixed IP) to make the address permanent.
+
+**`.local` (mDNS) is not reliable on Android.** You can try
+`http://<hostname>.local:5000` (find the hostname with `hostname`), and it
+usually works fine from iOS or macOS, but Android has no system-wide mDNS
+resolution for arbitrary hostnames — it fails in every Android browser
+(Chrome, Firefox, Samsung Internet, etc.) regardless of network
+configuration. If the phone that'll use this is Android, skip straight to
+the IP + DHCP reservation approach above.
 
 ### Firewall
 
@@ -99,38 +105,34 @@ sudo ufw allow 5000/tcp
 
 ## Optional: make the URL easier to find
 
-The default `.local` hostname and port work fine, but a couple of small
-tweaks make first-time setup (or re-adding the home screen icon on a new
-phone) less fiddly:
+A couple of small tweaks make first-time setup (or re-adding the home
+screen icon on a new phone) less fiddly:
 
-- **Set a memorable hostname** so the address is predictable instead of
-  whatever the installer picked:
-
-  ```bash
-  sudo hostnamectl set-hostname familypc
-  ```
-
-  The address becomes `http://familypc.local:5000`.
-
-- **Generate a QR code for your own URL** once you've picked a hostname, so
-  whoever's setting this up on a phone can scan it instead of typing
-  anything:
+- **Generate a QR code for your own URL**, once you know which address
+  actually works for your phone (see "Find the computer's address" above —
+  on Android, that's almost always the LAN IP, not a `.local` hostname), so
+  whoever's setting this up can scan it instead of typing anything:
 
   ```bash
   sudo apt install qrencode
-  qrencode -o lock-button-qr.png "http://familypc.local:5000"
+  qrencode -o lock-button-qr.png "http://10.0.1.24:5000"
   ```
 
   AirDrop/text the resulting PNG to the phone, scan it, then use "Add to
   Home Screen" as above. There's no one-size-fits-all QR code to ship in
-  this repo since the URL depends on the hostname you chose.
+  this repo since the working address depends on your network and phone.
 
 - **Drop the port number** by moving the service from `:5000` to port 80,
-  so the URL is just `http://familypc.local`. Only do this if nothing else
-  on the machine uses port 80 — check first with
-  `sudo ss -tlnp | grep :80` (no output means it's free). This isn't done
-  by default since it's a plain family desktop assumption that may not
-  hold for everyone.
+  so the URL is just `http://10.0.1.24` (or `http://familypc.local` on a
+  phone where mDNS works). Only do this if nothing else on the machine
+  uses port 80 — check first with `sudo ss -tlnp | grep :80` (no output
+  means it's free). This isn't done by default since it's a plain family
+  desktop assumption that may not hold for everyone.
+
+- **Set a memorable hostname** (`sudo hostnamectl set-hostname familypc`)
+  if you're on a phone/platform where `.local` mDNS actually resolves (see
+  above — not Android). Doesn't help if you're using the IP address
+  instead.
 
 ## Troubleshooting
 
