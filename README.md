@@ -152,6 +152,16 @@ screen icon on a new phone) less fiddly:
 sudo apt remove screen-lock-button
 ```
 
+This stops the service, removes it from systemd, and deletes
+`/opt/screen-lock-button`. It leaves `python3-flask` and the other
+dependencies `apt` pulled in during install, since those are regular
+dependencies and not exclusive to this package. If you want those gone
+too:
+
+```bash
+sudo apt autoremove
+```
+
 ## Releasing a new version
 
 The `.deb` is built in CI, not locally. Pushing a version tag triggers
